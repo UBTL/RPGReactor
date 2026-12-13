@@ -1,10 +1,10 @@
 //=============================================================================
 // reactor_main.js — RPG Reactor runtime entry point
 // RPG Reactor runtime version: 0.99.8.3
-// RPG Reactor runtime revision: 20261208.1
+// RPG Reactor runtime revision: 20261213.1
 // The same stamp, reachable from the F12 console: which engine is this
 // window actually running? Type RPG_REACTOR_RUNTIME_REVISION to see.
-globalThis.RPG_REACTOR_RUNTIME_REVISION = "20261208.1";
+globalThis.RPG_REACTOR_RUNTIME_REVISION = "20261213.1";
 //=============================================================================
 
 const scriptUrls = [
@@ -64,6 +64,8 @@ const scriptUrls = [
     "js/reactor_image_layers.js",
     "js/reactor_controls.js",
     "js/reactor_physics.js",
+    // Small; Jolt Physics itself (~3 MB) loads on demand, only for a project that asks for it.
+    "js/reactor_jolt.js",
     "js/reactor_mv_compat.js",
     "js/reactor_battle_presentation.js",
     "js/reactor_battle_events.js",

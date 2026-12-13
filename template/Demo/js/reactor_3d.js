@@ -125,6 +125,8 @@ Reactor3D.isLoaded = function() {
  * not fail to boot.
  */
 Reactor3D.ensureLoaded = function() {
+    // A project that hands its limp bodies to Jolt Physics starts loading it with the 3D map.
+    if (typeof ReactorJolt !== "undefined") ReactorJolt.preload();
     if (this.isLoaded()) return Promise.resolve(true);
     if (this._loadPromise) return this._loadPromise;
 

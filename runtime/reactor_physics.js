@@ -29,7 +29,7 @@
 
     /** Tiles per second squared for one Earth: 9.8 m/s² at 0.6 m a tile. */
     ReactorPhysics.EARTH = 9.8 / 0.6;
-    ReactorPhysics.DEFAULTS = { gravity: 1, jumpHeight: 1.25, jump: true, fallDamage: false, fallFrom: 6, fallPercent: 10, fallCommonEvent: 0, swim: true, swimDepth: 2.2, splashSe: null, landSe: null, hardLandSe: null, ragdoll: true, mantle: true, mantleReach: 3, stepUp: true, stepUpReach: 1.5,
+    ReactorPhysics.DEFAULTS = { gravity: 1, jumpHeight: 1.25, jump: true, fallDamage: false, fallFrom: 6, fallPercent: 10, fallCommonEvent: 0, swim: true, swimDepth: 2.2, splashSe: null, landSe: null, hardLandSe: null, ragdoll: true, ragdollEngine: "reactor", mantle: true, mantleReach: 3, stepUp: true, stepUpReach: 1.5,
         battleClimb: true, climbHeight: 6, climbCost: 0.75, battleFall: "hurt", lethalFall: "ask" };
     /**
      * What a long fall does in a battle on the map (`battleFall`): "hurt" (a unit may jump down any height and
@@ -43,6 +43,8 @@
      * that decides for itself never takes one.
      */
     ReactorPhysics.LETHAL_FALLS = ["ask", "allow", "never"];
+    /** What moves a limp body (`ragdollEngine`): the runtime's own ragdoll, or Jolt Physics (experimental). */
+    ReactorPhysics.RAGDOLL_ENGINES = ["reactor", "jolt"];
     /** Named gravities the editor offers, in Earths. */
     ReactorPhysics.PRESETS = { earth: 1, moon: 0.166, mars: 0.38, low: 0.5, heavy: 2 };
 
@@ -76,6 +78,8 @@
         out.landSe = sound(out.landSe);
         out.hardLandSe = sound(out.hardLandSe);
         out.ragdoll = out.ragdoll !== false;
+        // Who moves a limp body: the runtime's own ragdoll, or Jolt Physics (reactor_jolt.js, experimental).
+        out.ragdollEngine = this.RAGDOLL_ENGINES.includes(out.ragdollEngine) ? out.ragdollEngine : "reactor";
         out.jump = out.jump !== false;
         out.mantle = out.mantle !== false;
         out.mantleReach = num(out.mantleReach, 3, 0, 20);

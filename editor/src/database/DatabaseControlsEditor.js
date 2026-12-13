@@ -164,7 +164,7 @@ class DatabaseControlsEditor {
     }
 
     physics() {
-        return Object.assign({ gravity: 1, jumpHeight: 1.25, fallDamage: false, fallFrom: 6, fallPercent: 10, fallCommonEvent: 0, swim: true, swimDepth: 2.2, splashSe: null, landSe: null, hardLandSe: null, ragdoll: true, mantle: true, mantleReach: 3, stepUp: true, stepUpReach: 1.5, battleClimb: true, climbHeight: 6, climbCost: 0.75, battleFall: 'hurt', lethalFall: 'ask' }, this.system().reactorPhysics || {});
+        return Object.assign({ gravity: 1, jumpHeight: 1.25, fallDamage: false, fallFrom: 6, fallPercent: 10, fallCommonEvent: 0, swim: true, swimDepth: 2.2, splashSe: null, landSe: null, hardLandSe: null, ragdoll: true, ragdollEngine: 'reactor', mantle: true, mantleReach: 3, stepUp: true, stepUpReach: 1.5, battleClimb: true, climbHeight: 6, climbCost: 0.75, battleFall: 'hurt', lethalFall: 'ask' }, this.system().reactorPhysics || {});
     }
 
     /** The variable a long fall's tiles are stored in, as the game reads it (`settings.fallVariable > 0`); 0 for none. */
@@ -324,6 +324,7 @@ class DatabaseControlsEditor {
                         <label>${rrEscapeHtml(tt('Landing sound'))}</label><div class="rr-controls-inline"><button type="button" class="rr-btn-secondary rr-controls-sound" data-field="landSe" data-title="Landing sound">${rrEscapeHtml(physics.landSe && physics.landSe.name ? physics.landSe.name : tt('(none)'))}</button></div>
                         <label>${rrEscapeHtml(tt('Hard landing sound'))}</label><div class="rr-controls-inline"><button type="button" class="rr-btn-secondary rr-controls-sound" data-field="hardLandSe" data-title="Hard landing sound">${rrEscapeHtml(physics.hardLandSe && physics.hardLandSe.name ? physics.hardLandSe.name : tt('(none)'))}</button></div>
                         <label class="rr-controls-check"><input type="checkbox" class="rr-controls-ragdoll"${physics.ragdoll !== false ? ' checked' : ''}> ${rrEscapeHtml(tt('Go limp on a fatal fall'))}</label>
+                        <label>${rrEscapeHtml(tt('Limp body physics'))}</label><select class="database-field-value rr-controls-ragdollengine" title="${rrEscapeHtml(tt('Jolt Physics gives each bone a solid body: knees and elbows bend one way, limbs stop against walls. Experimental.'))}"><option value="reactor"${physics.ragdollEngine !== 'jolt' ? ' selected' : ''}>${rrEscapeHtml(tt('Built-in'))}</option><option value="jolt"${physics.ragdollEngine === 'jolt' ? ' selected' : ''}>${rrEscapeHtml(tt('Jolt Physics (experimental)'))}</option></select>
                         <label>${rrEscapeHtml(tt('Or run a common event'))}</label><select class="database-field-value rr-controls-event">${commonEvents.map(([id, name]) => `<option value="${id}"${Number(physics.fallCommonEvent) === Number(id) ? ' selected' : ''}>${rrEscapeHtml(name)}</option>`).join('')}</select>
                         <label>${rrEscapeHtml(tt('Store the tiles fallen in variable'))}</label><select class="database-field-value rr-controls-fallvariable" title="${rrEscapeHtml(tt('Set just before the common event runs: the tiles fallen beyond the safe fall.'))}">${variables.map(([id, name]) => `<option value="${id}"${fallVariable === Number(id) ? ' selected' : ''}>${rrEscapeHtml(name)}</option>`).join('')}</select>
                         <label class="rr-controls-check"><input type="checkbox" class="rr-controls-climb"${physics.battleClimb !== false ? ' checked' : ''}> ${rrEscapeHtml(tt('Battlers climb walls without a ladder'))}</label>
@@ -418,6 +419,7 @@ class DatabaseControlsEditor {
         root.querySelector('.rr-controls-swim').addEventListener('change', event => { const p = this.physics(); p.swim = event.target.checked; this.savePhysics(p); });
         root.querySelectorAll('.rr-controls-sound').forEach(button => button.addEventListener('click', () => this.pickSound(button.dataset.field, button.dataset.title)));
         root.querySelector('.rr-controls-ragdoll').addEventListener('change', event => { const p = this.physics(); p.ragdoll = event.target.checked; this.savePhysics(p); });
+        root.querySelector('.rr-controls-ragdollengine').addEventListener('change', event => { const p = this.physics(); p.ragdollEngine = event.target.value; this.savePhysics(p); });
         root.querySelector('.rr-controls-mantle').addEventListener('change', event => { const p = this.physics(); p.mantle = event.target.checked; this.savePhysics(p); });
         root.querySelector('.rr-controls-stepup').addEventListener('change', event => { const p = this.physics(); p.stepUp = event.target.checked; this.savePhysics(p); });
         root.querySelector('.rr-controls-climb').addEventListener('change', event => { const p = this.physics(); p.battleClimb = event.target.checked; this.savePhysics(p); });

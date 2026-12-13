@@ -9363,6 +9363,7 @@ Reactor3D.DownedPose = {
         if (binding && binding.root) { binding.root.position.set(0, 0, 0); binding.root.quaternion.identity(); binding.root.scale.set(1, 1, 1); }
         for (const [mesh, cull] of state.cull) mesh.frustumCulled = cull;
         if (state.noCull === undefined) delete holder.object.userData.rrNoCull; else holder.object.userData.rrNoCull = state.noCull;
+        if (holder.ragdoll && holder.ragdoll.jolt && typeof ReactorJolt !== "undefined") ReactorJolt.release(holder.ragdoll);
         holder.ragdoll = null;
         holder.downedPose = null;
     },
@@ -10124,7 +10125,29 @@ Reactor3D.startRagdoll = function(holder, character) {
         bone.basis = Reactor3D.ragdollBasis(points, bone);
         drive.push(bone);
     }
-    return { points, constraints, drive, frame: -1, still: 0 };
+    return { points, constraints, drive, frame: -1, still: 0, height, facing };
+};
+
+/**
+ * Hand a new doll to Jolt Physics (reactor_jolt.js) when the project asks for it
+ * (`reactorPhysics.ragdollEngine` "jolt") and the library has loaded; else it stays
+ * the runtime's own. Ground is the map's, read near the hips' height.
+ */
+Reactor3D.joltRagdoll = function(doll) {
+    const jolt = typeof ReactorJolt !== "undefined" ? ReactorJolt : null;
+    if (!jolt || !doll || doll.rigid || !jolt.wanted()) return;
+    if (!jolt.ready()) { jolt.preload(); return; }
+    const map = typeof $dataMap !== "undefined" ? $dataMap : null;
+    const near = doll.points[0].p.y;
+    const groundAt = (x, z) => (map && Reactor3D.groundHeightAt ? Reactor3D.groundHeightAt(map, x, z, near) : 0);
+    const gravity = (typeof ReactorPhysics !== "undefined" ? ReactorPhysics.gravityPerFrame() : 0.0045) * 3600;
+    try {
+        jolt.startRagdoll(doll, { height: doll.height, facing: doll.facing, groundAt, gravity, bones: Reactor3D.RAGDOLL_BONES });
+    } catch (error) {
+        console.error("Reactor3D: Jolt could not take the limp body; the runtime's own ragdoll runs it.", error);
+        jolt.release(doll);
+        doll.jolt = null;
+    }
 };
 
 /** A bone's frame from the points: along it, and across it where it has a width (hips, shoulders). */
@@ -10149,7 +10172,10 @@ Reactor3D.stepRagdoll = function(holder, character) {
 };
 
 Reactor3D.runRagdoll = function(holder, character) {
-    if (!holder.ragdoll) holder.ragdoll = Reactor3D.startRagdoll(holder, character) || { rigid: true };
+    if (!holder.ragdoll) {
+        holder.ragdoll = Reactor3D.startRagdoll(holder, character) || { rigid: true };
+        Reactor3D.joltRagdoll(holder.ragdoll);
+    }
     const doll = holder.ragdoll;
     const frame = typeof Graphics !== "undefined" ? Graphics.frameCount : (doll.frame + 1);
     if (doll.rigid) {
@@ -10162,6 +10188,24 @@ Reactor3D.runRagdoll = function(holder, character) {
     const map = typeof $dataMap !== "undefined" ? $dataMap : null;
     const physics = typeof ReactorPhysics !== "undefined" ? ReactorPhysics : null;
     const gravity = physics ? physics.gravityPerFrame() : 0.0045;
+    if (doll.jolt) {
+        let ran = false;
+        try {
+            ReactorJolt.stepRagdoll(doll, frame, gravity);
+            ran = true;
+        } catch (error) {
+            // The body goes on from where Jolt left it, under the runtime's own ragdoll.
+            console.error("Reactor3D: Jolt failed on a limp body; the runtime's own ragdoll takes it over.", error);
+            ReactorJolt.release(doll);
+            doll.joltDone = false;
+            doll.asleep = false;
+        }
+        if (ran) {
+            Reactor3D.poseRagdoll(holder, doll);
+            if (character._reactorRagdoll && character._reactorRagdoll.combat) Reactor3D.DownedPose.contactRagdoll(holder, doll);
+            return;
+        }
+    }
     let moving = 0;
     for (const point of doll.points) {
         const vx = (point.p.x - point.q.x) * Reactor3D.RAGDOLL_DAMPING;

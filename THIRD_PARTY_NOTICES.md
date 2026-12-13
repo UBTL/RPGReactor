@@ -44,6 +44,14 @@ under BSD-3-Clause.
 - Header: "This software is licensed under the MIT License."
 - Upstream license URL in header: <http://www.opensource.org/licenses/mit-license>
 
+## Jolt Physics
+
+- Component: Jolt Physics, the WebAssembly build JoltPhysics.js 1.1.2 (npm `jolt-physics`)
+- Bundled files: `runtime/libs/jolt-physics.js` (converted to a plain script by `editor/build-scripts/vendor-jolt.cjs`), `runtime/libs/jolt-physics.wasm`; the license is beside them (`jolt-physics.LICENSE.md`)
+- Copyright: 2022-2024 Jorrit Rouwe
+- License: MIT
+- Upstream: <https://github.com/jrouwe/JoltPhysics> and <https://github.com/jrouwe/JoltPhysics.js>
+
 ## localForage
 
 - Component: localForage 1.7.3
